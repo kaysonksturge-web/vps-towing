@@ -37,7 +37,7 @@
     const blank = [...$('msg').querySelectorAll('[required]')].find(f => !f.value.trim());
     if (blank) { blank.value = ''; blank.reportValidity(); return; }
     const v = id => $(id).value.trim();
-    const body = [v('f-body'), v('f-place') && 'Property: ' + v('f-place'), v('f-name'), v('f-phone')].filter(Boolean).join('\n\n');
+    const body = [v('f-body'), v('f-place') && 'Property or company: ' + v('f-place'), v('f-name'), v('f-phone')].filter(Boolean).join('\n\n');
     location.href = 'mailto:vpstowingrecovery@gmail.com?subject=' + encodeURIComponent('Property management inquiry') + '&body=' + encodeURIComponent(body);
   };
 
