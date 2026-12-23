@@ -122,6 +122,60 @@ dialog button:hover{text-decoration:underline}
 #prev{grid-area:3/1;justify-self:start;align-self:start;margin-top:8px}
 #next{grid-area:3/2;justify-self:end;align-self:start;margin-top:8px}
 
+/* wide desktop monitors: photos stop growing at the page width instead of filling the screen */
+@media(min-width:1600px){
+  .wrap{width:1440px}
+  .hero{padding-bottom:64px}
+  .hero>img{width:1440px;height:clamp(440px,60svh,816px);margin-inline:auto}
+  .photos.strip{width:1440px;margin-inline:auto;gap:8px;padding-top:0}
+}
+/* desktop monitors: a side-by-side layout that uses the width */
+@media(min-width:1500px){
+  html{scroll-padding-top:104px}
+  body{font-size:clamp(19px,.64vw,22px)}
+  .wrap,.photos.strip{width:min(2560px,88vw)}
+  .btn{font-size:clamp(17px,.62vw,21px);padding:clamp(17px,.62vw,21px) clamp(24px,.95vw,32px)}
+  h2{font-size:clamp(48px,2.5vw,86px)}
+  h3{font-size:1.15em}
+  .say p{margin-top:24px}
+  header .wrap{height:104px;gap:44px}
+  header .logo img{height:82px}
+  nav{gap:44px}
+  nav a{font-size:20px}
+  header .btn{padding:16px 26px}
+  .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:4vw;align-items:center;padding:clamp(48px,3vw,96px) calc((100% - min(2560px,88vw))/2)}
+  .hero .wrap{display:block;width:auto;padding:0}
+  .hero h1{font-size:3.4vw;max-width:none}
+  .do{display:flex;flex-wrap:wrap;gap:16px;width:auto;margin-top:44px}
+  .do p{flex:0 0 100%;margin:0 0 14px;font-size:1.2em}
+  .hero>img{width:100%;height:auto;aspect-ratio:1500/850}
+  #towed .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:5vw}
+  .sign span{font-size:clamp(30px,1.6vw,54px)}
+  .sign strong{font-size:clamp(62px,3.5vw,120px)}
+  #managers .wrap{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:4vw}
+  .pair{grid-template-columns:2fr 1fr;grid-template-rows:clamp(255px,17vw,560px)}
+  .pair img{height:100%;object-fit:cover}
+  .crew .wrap,.ask .wrap,#areas .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:4vw;align-items:start}
+  .crew p{font-size:1em}
+  .crew .wrap>div{display:grid;grid-template-columns:1fr 1fr;gap:3vw}
+  .crew p+p{margin-top:0}
+  .ask .wrap>div{columns:3;column-gap:3vw}
+  .ask h3,.ask h3:first-child{margin:0;break-after:avoid}
+  .ask p{margin:8px 0 0;break-inside:avoid;padding-bottom:30px}
+  #areas p{margin-top:8px;font-size:clamp(25px,1vw,34px)}
+  .num{font-size:clamp(62px,2.8vw,96px)}
+  label,form p{font-size:18px}
+  input,textarea{font-size:20px;min-height:64px}
+  textarea{min-height:190px}
+  footer p{font-size:19px}
+  footer img{height:120px}
+  .legal{width:min(1000px,88vw);max-width:none}
+  .set .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3.1fr);grid-template-rows:auto 1fr;column-gap:3vw}
+  .set .wrap>*{grid-column:1}
+  .set .wrap>.photos{grid-column:2;grid-row:1/span 2}
+  .photos.lead button:first-child{grid-area:auto}
+  .photos.lead button:first-child img{aspect-ratio:4/3}
+}
 @media(max-width:1080px){
   #menu{display:block}
   nav{display:none;position:absolute;inset:100% 0 auto;flex-direction:column;gap:0;padding:4px clamp(20px,4vw,56px) 22px;background:var(--ink);max-height:calc(100dvh - 72px);overflow-y:auto}
