@@ -128,10 +128,10 @@ footer .links a{padding:8px 0}
 footer small{grid-column:1/-1;font-size:max(14px,.75em);color:#b4b1aa}
 .callbar{display:none}
 
-.gtop{padding-block:clamp(48px,6vw,170px) clamp(30px,3vw,80px)}
-.gtop h1{font-size:clamp(50px,8vw,230px)}
+.gtop{padding-block:clamp(40px,4vw,100px) clamp(20px,1.6vw,44px)}
+.gtop h1{font-size:clamp(50px,5.2vw,150px)}
 .gtop em{color:var(--teal)}
-.gtop p{display:flex;flex-wrap:wrap;gap:0 28px;margin-top:1.8em;font-weight:600}
+.gtop p{display:flex;flex-wrap:wrap;gap:0 28px;margin-top:1.3em;font-weight:600}
 .gtop a{padding:8px 0}
 .set{padding-block:clamp(26px,3vw,80px)}
 .set:last-child{padding-bottom:clamp(64px,7vw,180px)}
@@ -164,8 +164,9 @@ dialog button:hover{text-decoration:underline}
   .set .wrap>*{grid-column:1}
   .set .wrap>.photos{grid-column:2;grid-row:1/span 2}
   .photos.lead button:first-child{grid-area:auto}
-  .photos.lead button:first-child img{aspect-ratio:4/3}
+  .photos.lead button:first-child img{aspect-ratio:3/2}
 }
+@media(min-width:901px){.set .photos:not(.duo) img{aspect-ratio:3/2}}
 @media(max-width:1200px){
   #menu{display:block}
   header .btn{margin-left:auto}
