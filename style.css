@@ -55,8 +55,8 @@ header .btn{min-height:46px;padding:8px 18px;white-space:nowrap}
 .hero .copy{padding:clamp(44px,6vw,88px) clamp(24px,4vw,64px) clamp(44px,6vw,88px) max(20px,calc((100vw - 1240px)/2));align-self:center}
 .hero .copy>p{margin-top:24px;max-width:33em;font-size:19px;color:#c9d2d2}
 .hero .shot{position:relative}
-.hero .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:48% 50%}
-.hero .shot::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--black),transparent 26%)}
+.hero .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:36% 50%}
+.hero .shot::after{content:"";position:absolute;inset:0 0 0 -2px;background:linear-gradient(90deg,var(--black) 3px,transparent 16%)}
 
 /* two paths */
 .paths{padding:0;background:var(--teal-deep);color:#fff}
@@ -125,6 +125,7 @@ dialog button svg{width:24px;height:24px}
 /* faq */
 .faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:clamp(28px,5vw,76px);align-items:start}
 .faq .intro{margin:0}
+.faq .intro img{margin-top:28px;border-radius:6px;width:100%;aspect-ratio:4/3;object-fit:cover}
 details{border-top:1px solid var(--line)}
 details:last-child{border-bottom:1px solid var(--line)}
 summary{display:flex;justify-content:space-between;gap:20px;padding:20px 0;font-weight:600;font-size:19px;line-height:1.35;cursor:pointer;list-style:none}
@@ -176,7 +177,7 @@ footer a{color:#dfe6e6;display:inline-block;padding:8px 0;margin-right:22px}
   body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
   .hero .grid{display:flex;flex-direction:column-reverse;min-height:0}
   .hero .shot{width:100%;aspect-ratio:4/2.7}
-  .hero .shot::after{background:linear-gradient(0deg,var(--black),transparent 30%)}
+  .hero .shot::after{inset:0 0 -2px;background:linear-gradient(0deg,var(--black) 3px,transparent 30%)}
   .hero .copy{padding:18px 20px 48px;align-self:stretch}
   .paths .wrap,.retrieve,.split,.faq,.contact{grid-template-columns:minmax(0,1fr)}
   .paths a{padding:26px 0}
