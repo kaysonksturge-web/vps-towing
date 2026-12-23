@@ -52,10 +52,11 @@ header .btn{min-height:46px;padding:8px 18px;white-space:nowrap}
 /* hero */
 .hero{background:var(--black);color:#fff;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,58vw);align-items:center}
 .hero .shot{grid-area:1/2;position:relative;width:100%;height:clamp(440px,36vw,760px)}
-.track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
-.track::-webkit-scrollbar{display:none}
+.track{position:relative;height:100%;overflow:hidden;touch-action:pan-y}
 .track:focus-visible{outline-offset:-4px}
-.track img{flex:none;width:100%;height:100%;object-fit:cover;object-position:46% 60%;scroll-snap-align:start;scroll-snap-stop:always}
+.track img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:46% 60%;opacity:0;transition:opacity 0s .7s}
+.track img.on{opacity:1;z-index:1;transition:opacity .7s}
+.ctl{z-index:2}
 .ctl{position:absolute;right:8px;bottom:8px;display:flex;align-items:center;padding:0 6px;border-radius:4px;background:#0b0d0ecc}
 .ctl button{min-height:44px;border:0;background:none;color:#fff;font:600 16px/1 var(--body);cursor:pointer}
 #play{width:68px}
@@ -225,4 +226,4 @@ footer a{color:#dfe6e6;display:inline-block;padding:8px 0;margin-right:22px}
   .all ul{columns:1}
   #prev,#next{top:auto;bottom:70px}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){:not(.track img){transition:none!important}html{scroll-behavior:auto}}

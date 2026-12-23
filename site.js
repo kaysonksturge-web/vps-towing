@@ -38,29 +38,36 @@
       encodeURIComponent(`Website: ${$('f-topic').value}`) + '&body=' + encodeURIComponent(body);
   };
 
-  // Homepage slideshow: swipe it, use the dots, or let it play
+  // Homepage slideshow: photos fade. Swipe, use the dots, or let it play.
   if ($('slides')) {
-    const track = $('slides').querySelector('.track'), n = track.children.length;
-    const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-    let now = 0, playing = !calm;
-    const go = i => track.scrollTo({ left: ((i + n) % n) * track.clientWidth, behavior: calm ? 'auto' : 'smooth' });
-    const play = on => { playing = on; $('play').textContent = on ? 'Pause' : 'Play'; };
-    const dots = [...track.children].map((_, i) => {
+    const track = $('slides').querySelector('.track'), pics = [...track.children], n = pics.length;
+    let now = 0, timer = 0, startX = 0, startY = 0;
+    const go = i => {
+      now = (i + n) % n;
+      pics.forEach((p, k) => { p.classList.toggle('on', k === now); p.setAttribute('aria-hidden', k !== now); });
+      dots.forEach((d, k) => k === now ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'));
+    };
+    const play = on => {
+      clearInterval(timer);
+      timer = on ? setInterval(() => { if (!document.hidden) go(now + 1); }, 4000) : 0;
+      $('play').textContent = on ? 'Pause' : 'Play';
+    };
+    const pick = i => { play(false); go(i); };
+    const dots = pics.map((_, i) => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'dot'; b.setAttribute('aria-label', `Photo ${i + 1} of ${n}`);
-      b.onclick = () => { play(false); go(i); };
-      return $('play').before(b), b;
+      b.onclick = () => pick(i);
+      $('play').before(b);
+      return b;
     });
-    const mark = () => {
-      now = Math.round(track.scrollLeft / track.clientWidth);
-      dots.forEach((d, i) => i === now ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'));
-    };
-    track.onscroll = mark;
-    track.onpointerdown = () => play(false);
-    track.onkeydown = e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); play(false); go(now + (e.key === 'ArrowRight' ? 1 : -1)); } };
-    addEventListener('resize', () => track.scrollTo({ left: now * track.clientWidth, behavior: 'auto' }));
-    $('play').onclick = () => play(!playing);
-    setInterval(() => { if (playing && !document.hidden) go(now + 1); }, 5000);
-    play(playing); mark();
+    $('play').onclick = () => { if (timer) play(false); else { go(now + 1); play(true); } };
+    track.addEventListener('touchstart', e => { startX = e.touches[0].clientX; startY = e.touches[0].clientY; }, { passive: true });
+    track.addEventListener('touchend', e => {
+      const x = e.changedTouches[0].clientX - startX, y = e.changedTouches[0].clientY - startY;
+      if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(y)) pick(now + (x < 0 ? 1 : -1));
+    }, { passive: true });
+    track.onkeydown = e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); pick(now + (e.key === 'ArrowRight' ? 1 : -1)); } };
+    go(0);
+    play(true);
   }
 }
