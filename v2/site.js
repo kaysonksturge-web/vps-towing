@@ -1,0 +1,40 @@
+{
+  const $ = id => document.getElementById(id);
+
+  // Mobile menu
+  const setMenu = open => {
+    $('nav').classList.toggle('open', open);
+    $('menu').setAttribute('aria-expanded', open);
+  };
+  $('menu').onclick = () => setMenu(!$('nav').classList.contains('open'));
+  $('nav').onclick = e => { if (e.target.closest('a')) setMenu(false); };
+  addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+
+  // Photo viewer
+  const shots = [...document.querySelectorAll('.photos img')];
+  let at = 0;
+  const show = i => {
+    at = (i + shots.length) % shots.length;
+    $('big').src = shots[at].dataset.full || shots[at].src;
+    $('big').alt = shots[at].alt;
+    $('cap').textContent = `${shots[at].alt} (${at + 1} of ${shots.length})`;
+  };
+  shots.forEach((img, i) => { img.parentElement.onclick = () => { show(i); $('box').showModal(); }; });
+  $('shut').onclick = () => $('box').close();
+  $('prev').onclick = () => show(at - 1);
+  $('next').onclick = () => show(at + 1);
+  $('box').onclick = e => { if (e.target === $('box')) $('box').close(); };
+  $('box').onkeydown = e => {
+    if (e.key === 'ArrowLeft') show(at - 1);
+    if (e.key === 'ArrowRight') show(at + 1);
+  };
+
+  // Contact form: hands the message to the visitor's own email app
+  if ($('msg')) $('msg').onsubmit = e => {
+    e.preventDefault();
+    const phone = $('f-phone').value.trim();
+    const body = `${$('f-body').value.trim()}\n\n${$('f-name').value.trim()}${phone ? '\n' + phone : ''}`;
+    location.href = 'mailto:vpstowingrecovery@gmail.com?subject=' +
+      encodeURIComponent(`Website: ${$('f-topic').value}`) + '&body=' + encodeURIComponent(body);
+  };
+}
