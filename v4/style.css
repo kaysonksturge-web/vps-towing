@@ -84,7 +84,9 @@ header .btn:hover{background:var(--teal);border-color:var(--teal);color:#061516}
 .qa p{margin-top:.4em}
 
 #managers{padding-block:clamp(96px,7.6vw,176px) clamp(60px,5.4vw,124px)}
-#managers .btn{margin-top:2em}
+#managers .big+.big{max-width:25em;margin-top:.8em}
+#managers .btn:hover{background:var(--ink);border-color:var(--ink);color:var(--cream)}
+#managers .line{border-color:#10111280;color:var(--ink)}
 .list{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,3vw,68px) clamp(28px,3.4vw,90px);padding-top:.4vw}
 .list p{margin-top:.5em}
 
@@ -193,7 +195,7 @@ dialog button:hover{text-decoration:underline}
   h1{font-size:min(12.4vw,60px)}
   h2{font-size:min(11.6vw,56px)}
   .qa{grid-template-columns:minmax(0,1fr);gap:18px}
-  #managers .btn{display:none}
+  #managers .line{display:none}
   .two{gap:36px}
   .facts{gap:26px}
   #retrieval h1{font-size:min(12.4vw,60px)}

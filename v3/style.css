@@ -70,7 +70,7 @@ ul{padding-left:22px}
 .pair{display:grid;gap:8px}
 .pair img{width:100%}
 #managers h2{color:#fff}
-#managers .btn{margin-top:30px}
+#managers .go{margin-top:26px}
 #managers h3{color:#fff}
 .svc{display:grid;grid-template-columns:1fr 1fr;gap:22px 32px;margin-top:28px}
 .say .svc p{margin-top:4px}
@@ -187,14 +187,14 @@ dialog button:hover{text-decoration:underline}
   .photos.lead button:first-child{grid-area:auto}
   .photos.lead button:first-child img{aspect-ratio:4/3}
 }
-@media(max-width:1080px){
+@media(max-width:1240px){
   #menu{display:block}
   nav{display:none;position:absolute;inset:100% 0 auto;flex-direction:column;gap:0;padding:4px clamp(20px,4vw,56px) 22px;background:var(--ink);max-height:calc(100dvh - 72px);overflow-y:auto}
   nav.open{display:flex}
   nav a{padding:14px 0;font-size:21px;font-weight:600}
   header .wrap{gap:16px}
 }
-@media(max-width:1240px) and (min-width:1081px){nav{gap:20px}nav a{font-size:16px}header .wrap{gap:22px}}
+@media(max-width:1499px) and (min-width:1241px){nav{gap:22px}nav a{font-size:16px;white-space:nowrap}header .wrap{gap:22px}}
 @media(max-width:1080px){.faq{grid-template-columns:1fr 1fr}}
 @media(max-width:980px){footer .wrap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){
