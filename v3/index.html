@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..800&display=swap">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -38,21 +38,22 @@
 <main id="main">
 <section class="hero">
   <div class="wrap">
-    <h1>Parking enforcement for property managers</h1>
     <div class="do">
+      <h1>Parking enforcement for property managers</h1>
       <p>Towing, patrol and parking permit services for managed properties across Northern Virginia.</p>
-      <a class="btn" href="#contact">Request service</a>
-      <a class="btn light" href="#towed">Retrieve a vehicle</a>
+      <div class="go"><a class="btn" href="#contact">Request service</a><a class="btn light" href="#towed">Retrieve a vehicle</a></div>
     </div>
-  </div>
-  <div id="slides">
-    <div class="track" role="group" aria-label="Photos of VPS trucks">
-      <img src="images/truck-1500.webp" srcset="images/truck-640.webp 640w, images/truck-1000.webp 1000w, images/truck-1500.webp 1500w" sizes="(min-width:1500px) 50vw, 100vw" width="1500" height="850" fetchpriority="high" alt="Black VPS Towing &amp; Recovery truck, driver side">
-      <img src="images/number-105-1030.webp" srcset="images/number-105-640.webp 640w, images/number-105-1000.webp 1000w, images/number-105-1030.webp 1030w" sizes="(min-width:1500px) 50vw, 100vw" width="1030" height="550" loading="lazy" decoding="async" alt="Truck 105 number and tow hook emblem">
-      <img src="images/passenger-side-1030.webp" srcset="images/passenger-side-640.webp 640w, images/passenger-side-1000.webp 1000w, images/passenger-side-1030.webp 1030w" sizes="(min-width:1500px) 50vw, 100vw" width="1030" height="550" loading="lazy" decoding="async" alt="VPS truck, passenger side">
-      <img src="images/number-106-1030.webp" srcset="images/number-106-640.webp 640w, images/number-106-1000.webp 1000w, images/number-106-1030.webp 1030w" sizes="(min-width:1500px) 50vw, 100vw" width="1030" height="550" loading="lazy" decoding="async" alt="Truck 106 number and tow hook emblem">
+    <div class="stage">
+      <div class="back"><img src="images/number-106-1030.webp" srcset="images/number-106-640.webp 640w, images/number-106-1000.webp 1000w, images/number-106-1030.webp 1030w" sizes="50vw" width="1030" height="550" decoding="async" alt=""></div>
+      <div class="card" id="slides">
+        <div class="track" role="group" aria-label="Photos of VPS trucks">
+          <img src="images/truck-1500.webp" srcset="images/truck-640.webp 640w, images/truck-1000.webp 1000w, images/truck-1500.webp 1500w" sizes="(max-width:900px) 100vw, 50vw" width="1500" height="850" fetchpriority="high" alt="Black VPS Towing &amp; Recovery truck, driver side">
+          <img src="images/number-105-1030.webp" srcset="images/number-105-640.webp 640w, images/number-105-1000.webp 1000w, images/number-105-1030.webp 1030w" sizes="(max-width:900px) 100vw, 50vw" width="1030" height="550" loading="lazy" decoding="async" alt="Truck 105 number and tow hook emblem">
+          <img src="images/passenger-side-1030.webp" srcset="images/passenger-side-640.webp 640w, images/passenger-side-1000.webp 1000w, images/passenger-side-1030.webp 1030w" sizes="(max-width:900px) 100vw, 50vw" width="1030" height="550" loading="lazy" decoding="async" alt="VPS truck, passenger side">
+        </div>
+        <div class="ctl"><span>VPS trucks, Northern Virginia</span><button id="play" type="button">Pause</button></div>
+      </div>
     </div>
-    <div class="ctl"><button id="play" type="button">Pause</button></div>
   </div>
 </section>
 
@@ -173,6 +174,6 @@
   <button id="prev" type="button">Previous</button>
   <button id="next" type="button">Next</button>
 </dialog>
-<script src="site.js?v=9" defer></script>
+<script src="site.js?v=10" defer></script>
 </body>
 </html>
