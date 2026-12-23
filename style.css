@@ -119,6 +119,17 @@ dialog button{position:absolute;display:grid;place-items:center;width:52px;heigh
 dialog button svg{width:24px;height:24px}
 #shut{top:16px;right:16px}#prev{left:16px;top:calc(50% - 26px)}#next{right:16px;top:calc(50% - 26px)}
 
+.morelink{margin-top:32px}
+.gallery-top{padding-block:clamp(48px,6vw,80px) 0}
+.gallery-top h1{font-size:clamp(36px,4.3vw,54px)}
+.jump{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.jump a{padding:10px 18px;border:1px solid var(--line);border-radius:4px;color:var(--ink);font-weight:600;text-decoration:none}
+.jump a:hover{border-color:var(--teal-deep);color:var(--teal-deep)}
+.set{padding-block:clamp(40px,5vw,68px)}
+.set:last-child{padding-bottom:clamp(68px,9vw,120px)}
+.set h2{font-size:clamp(24px,2.4vw,32px);margin-bottom:22px}
+nav a[aria-current]{color:var(--teal-bright)}
+
 /* faq */
 .faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:clamp(28px,5vw,76px);align-items:start}
 .faq .intro{margin:0}
@@ -196,7 +207,7 @@ footer a{color:#dfe6e6;display:inline-block;padding:8px 0;margin-right:22px}
   .actions .btn{width:100%}
   .actions .ghost{display:none}
   .photos{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .photos button:first-child{grid-column:1/-1}
+  .photos button:first-child:nth-last-child(odd){grid-column:1/-1}
   .services,.flow,form{grid-template-columns:minmax(0,1fr)}
   .all ul{columns:1}
   #prev,#next{top:auto;bottom:70px}

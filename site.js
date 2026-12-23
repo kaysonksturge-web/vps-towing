@@ -15,7 +15,7 @@
   let at = 0;
   const show = i => {
     at = (i + shots.length) % shots.length;
-    $('big').src = shots[at].src;
+    $('big').src = shots[at].dataset.full || shots[at].src;
     $('big').alt = shots[at].alt;
     $('cap').textContent = `${shots[at].alt} (${at + 1} of ${shots.length})`;
   };
@@ -30,7 +30,7 @@
   };
 
   // Contact form: hands the message to the visitor's own email app
-  $('msg').onsubmit = e => {
+  if ($('msg')) $('msg').onsubmit = e => {
     e.preventDefault();
     const phone = $('f-phone').value.trim();
     const body = `${$('f-body').value.trim()}\n\n${$('f-name').value.trim()}${phone ? '\n' + phone : ''}`;
