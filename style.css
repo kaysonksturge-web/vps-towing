@@ -54,8 +54,15 @@ header .btn{min-height:46px;padding:8px 18px;white-space:nowrap}
 .hero .shot{grid-area:1/2;position:relative;width:100%;height:clamp(440px,36vw,760px)}
 .track{position:relative;height:100%;overflow:hidden;touch-action:pan-y}
 .track:focus-visible{outline-offset:-4px}
-.track img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:46% 60%;opacity:0;transition:opacity 0s .7s}
-.track img.on{opacity:1;z-index:1;transition:opacity .7s}
+/* four photos, 2 seconds each; it plays without any script */
+.track img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:46% 60%;opacity:0;animation:slide 8s linear infinite}
+.track img:nth-child(1){animation-delay:-.52s}
+.track img:nth-child(2){animation-delay:-6.52s}
+.track img:nth-child(3){animation-delay:-4.52s}
+.track img:nth-child(4){animation-delay:-2.52s}
+@keyframes slide{0%{opacity:0;z-index:1}6.25%{opacity:1;z-index:1}25%{opacity:1;z-index:1}25.01%{opacity:1;z-index:0}31.25%{opacity:1;z-index:0}31.3%,100%{opacity:0;z-index:0}}
+.track.held img{animation:none;transition:opacity 0s .5s}
+.track.held img.on{opacity:1;z-index:1;transition:opacity .5s}
 .ctl{z-index:2}
 .ctl{position:absolute;right:8px;bottom:8px;display:flex;align-items:center;padding:0 6px;border-radius:4px;background:#0b0d0ecc}
 .ctl button{min-height:44px;border:0;background:none;color:#fff;font:600 16px/1 var(--body);cursor:pointer}

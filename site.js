@@ -38,36 +38,41 @@
       encodeURIComponent(`Website: ${$('f-topic').value}`) + '&body=' + encodeURIComponent(body);
   };
 
-  // Homepage slideshow: photos fade. Swipe, use the dots, or let it play.
+  // Homepage slideshow. The stylesheet plays it; this adds the dots, Pause/Play and swiping.
   if ($('slides')) {
     const track = $('slides').querySelector('.track'), pics = [...track.children], n = pics.length;
-    let now = 0, timer = 0, startX = 0, startY = 0;
-    const go = i => {
+    let now = 0, startX = 0, startY = 0;
+    const mark = i => {
       now = (i + n) % n;
-      pics.forEach((p, k) => { p.classList.toggle('on', k === now); p.setAttribute('aria-hidden', k !== now); });
       dots.forEach((d, k) => k === now ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'));
     };
-    const play = on => {
-      clearInterval(timer);
-      timer = on ? setInterval(() => { if (!document.hidden) go(now + 1); }, 4000) : 0;
-      $('play').textContent = on ? 'Pause' : 'Play';
+    const hold = i => {
+      mark(i);
+      pics.forEach((p, k) => p.classList.toggle('on', k === now));
+      track.classList.add('held');
+      $('play').textContent = 'Play';
     };
-    const pick = i => { play(false); go(i); };
-    const dots = pics.map((_, i) => {
+    const play = () => {
+      mark(now + 1);
+      pics.forEach((p, k) => { p.style.animationDelay = `${-2 * ((now - k + n) % n)}s`; });
+      track.classList.remove('held');
+      $('play').textContent = 'Pause';
+    };
+    const dots = pics.map((p, i) => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'dot'; b.setAttribute('aria-label', `Photo ${i + 1} of ${n}`);
-      b.onclick = () => pick(i);
+      b.onclick = () => hold(i);
       $('play').before(b);
+      p.addEventListener('animationiteration', () => mark(i));
       return b;
     });
-    $('play').onclick = () => { if (timer) play(false); else { go(now + 1); play(true); } };
+    $('play').onclick = () => track.classList.contains('held') ? play() : hold(now);
     track.addEventListener('touchstart', e => { startX = e.touches[0].clientX; startY = e.touches[0].clientY; }, { passive: true });
     track.addEventListener('touchend', e => {
       const x = e.changedTouches[0].clientX - startX, y = e.changedTouches[0].clientY - startY;
-      if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(y)) pick(now + (x < 0 ? 1 : -1));
+      if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(y)) hold(now + (x < 0 ? 1 : -1));
     }, { passive: true });
-    track.onkeydown = e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); pick(now + (e.key === 'ArrowRight' ? 1 : -1)); } };
-    go(0);
-    play(true);
+    track.onkeydown = e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); hold(now + (e.key === 'ArrowRight' ? 1 : -1)); } };
+    mark(0);
   }
 }
