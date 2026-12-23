@@ -37,4 +37,30 @@
     location.href = 'mailto:vpstowingrecovery@gmail.com?subject=' +
       encodeURIComponent(`Website: ${$('f-topic').value}`) + '&body=' + encodeURIComponent(body);
   };
+
+  // Homepage slideshow: swipe it, use the dots, or let it play
+  if ($('slides')) {
+    const track = $('slides').querySelector('.track'), n = track.children.length;
+    const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    let now = 0, playing = !calm;
+    const go = i => track.scrollTo({ left: ((i + n) % n) * track.clientWidth, behavior: calm ? 'auto' : 'smooth' });
+    const play = on => { playing = on; $('play').textContent = on ? 'Pause' : 'Play'; };
+    const dots = [...track.children].map((_, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'dot'; b.setAttribute('aria-label', `Photo ${i + 1} of ${n}`);
+      b.onclick = () => { play(false); go(i); };
+      return $('play').before(b), b;
+    });
+    const mark = () => {
+      now = Math.round(track.scrollLeft / track.clientWidth);
+      dots.forEach((d, i) => i === now ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'));
+    };
+    track.onscroll = mark;
+    track.onpointerdown = () => play(false);
+    track.onkeydown = e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); play(false); go(now + (e.key === 'ArrowRight' ? 1 : -1)); } };
+    addEventListener('resize', () => track.scrollTo({ left: now * track.clientWidth, behavior: 'auto' }));
+    $('play').onclick = () => play(!playing);
+    setInterval(() => { if (playing && !document.hidden) go(now + 1); }, 5000);
+    play(playing); mark();
+  }
 }
