@@ -195,7 +195,9 @@ footer a{color:#dfe6e6;display:inline-block;padding:8px 0;margin-right:22px}
   header .btn{display:none}
   .actions .btn{width:100%}
   .actions .ghost{display:none}
-  .photos,.services,.flow,form{grid-template-columns:minmax(0,1fr)}
+  .photos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .photos button:first-child{grid-column:1/-1}
+  .services,.flow,form{grid-template-columns:minmax(0,1fr)}
   .all ul{columns:1}
   #prev,#next{top:auto;bottom:70px}
 }
