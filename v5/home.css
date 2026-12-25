@@ -42,9 +42,9 @@ nav a{color:#fff;text-decoration:none;font-weight:500;font-size:.9em;line-height
 .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:1.3em}
 .rig,.block{display:none}
 .truck{position:relative;width:min(90vw,1500px);margin:auto}
-.truck img{width:100%;height:auto}
+.truck .art{display:block;position:relative;width:100%;height:auto;overflow:visible}
 .truck .wheel{position:absolute}
-.wheel.rear{left:24.0269%;top:70.6256%;width:5.0773%;height:20.0000%}.wheel.front{left:79.6859%;top:66.2299%;width:8.6645%;height:27.0000%}
+.wheel.rear{left:20.4746%;top:61.5000%;width:12.6932%;height:38.3333%}.wheel.front{left:77.9801%;top:60.8333%;width:12.9139%;height:39.0000%}
 .shade{position:absolute;left:15%;right:4%;top:calc(0.99894*100% - 7%);height:11%;border-radius:50%;background:radial-gradient(closest-side,#000d 45%,#0000)}
 .road{display:block;position:relative;flex:none;height:calc(var(--tw,1000px)*.09);background:linear-gradient(#4a5458,#343d41);overflow:hidden}
 #dash{position:absolute;left:0;bottom:16%;width:calc(100% + 400px);height:max(3px,6%);background:repeating-linear-gradient(90deg,#dfe6e6 0 90px,#0000 90px 200px);opacity:.75}
