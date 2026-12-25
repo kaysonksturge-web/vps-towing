@@ -7,6 +7,10 @@
   addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); menu.focus(); } });
   if (!document.documentElement.classList.contains('go')) return;
 
+  // phones and tablets: the page scrolls natively, the scenes follow the finger, and the services stand still
+  const still = location.search.includes('still'), FREE = innerWidth < 800 || matchMedia('(pointer:coarse)').matches;
+  if (FREE) document.documentElement.classList.add('touch');
+  const READ = FREE ? 2.15 : .84, LONG = FREE ? 3.3 : 1.84;      // screens of scrolling: where the truck starts to leave, where the scene ends
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const part = (p, a, b) => clamp((p - a) / (b - a));
   const ease = t => t * t * (3 - 2 * t);
@@ -14,11 +18,12 @@
   const move = (el, x, y, more = '') => { el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)${more}`; };
   const haul = $('haul'), area = $('area'), truck = $('truck'), truck2 = $('truck2'), panel = $('panel');
   const spin = (t, deg) => t.querySelectorAll('.wheel').forEach(w => { w.style.transform = `rotate(${deg.toFixed(1)}deg)`; });
-  let W, H, tw, th, bw, rw, px, py, trackW, tapeW, haulTop, haulLen, areaTop, areaH, at = scrollY, last = '';
+  let W, H, view, ground, tw, th, bw, rw, px, py, trackW, tapeW, haulTop, haulLen, areaTop, areaH, at = scrollY, last = '';
 
   function measure() {
-    W = document.documentElement.clientWidth; H = haul.querySelector('.stage').clientHeight;
-    tw = Math.min(W < 800 ? W * .92 : W * .46, H * 1.08, 1750); th = tw * 600 / 1812;
+    W = document.documentElement.clientWidth; view = haul.querySelector('.stage').clientHeight; H = $('svh').offsetHeight;      // H stays put when a phone's address bar comes and goes
+    ground = Math.round(H * (W < 700 && W < H ? .37 : H < 480 ? .42 : H < 800 ? .45 : .5)); haul.style.setProperty('--ground', ground + 'px');
+    tw = Math.min(W < 800 && W < H ? W * .92 : W * .46, H * 1.08, 1750); th = tw * 600 / 1812;
     haul.style.setProperty('--tw', tw + 'px');
     const p = $('lp'), size = parseFloat(getComputedStyle(p).fontSize);
     $('lp').style.transform = '';
@@ -28,24 +33,28 @@
     haul.style.setProperty('--bw', bw + 'px'); haul.style.setProperty('--rw', rw + 'px');
     trackW = $('track').scrollWidth; tapeW = $('tape').scrollWidth;
     const top = el => el.getBoundingClientRect().top + scrollY;
-    haulTop = top(haul); haulLen = haul.offsetHeight - H; areaTop = top(area); areaH = area.offsetHeight;
+    haulTop = top(haul); haulLen = haul.offsetHeight - view; areaTop = top(area); areaH = area.offsetHeight;
     last = ''; past = false;
-    const u = haulLen / 2.5, end = haulTop + haulLen;
-    stops = [haulTop, haulTop + u * .84, haulTop + u * 1.64, end + H * .08, end + H, areaTop].map(Math.round);
+    const u = haulLen / LONG, end = haulTop + haulLen;
+    stops = [haulTop, haulTop + u * .84, end + H * .08, end + H, areaTop].map(Math.round);
   }
 
   // one screen of scrolling = 1 on this clock; the truck scene runs from 0 to 2.5
+  function clock(y) {
+    const s = clamp((y - haulTop) / haulLen) * LONG;
+    return Math.min(s, .84) + part(s, READ, LONG) * 1.66;      // the truck stays parked while the services are being read
+  }
   function sceneHaul(y) {
-    const t = clamp((y - haulTop) / haulLen) * 2.5, ground = H / 2, sink = tw * (0.035638 + .008);
+    const t = clock(y), sink = tw * (0.035638 + .008);
     // the word leaves, the block stays on the hook
     const gone = ease(part(t, 0, .36)); move($('lv'), -gone * W * .75, 0); move($('ls'), gone * W * .75, 0);
     $('under').style.opacity = 1 - part(t, 0, .1); $('intro').style.opacity = 1 - part(t, .03, .22);
     $('intro').style.visibility = t > .24 ? 'hidden' : '';
     move($('under'), 0, gone * H * .1); move($('intro'), 0, 0);
     // the road rises with the truck already standing on it
-    const up = ease(part(t, .07, .5)), below = H * .52 + th * 1.1, road = ground + (1 - up) * below; move(panel, 0, (1 - up) * below);
+    const up = ease(part(t, .07, .5)), below = view - ground + H * .02 + th * 1.1, road = ground + (1 - up) * below; move(panel, 0, (1 - up) * below);
     // the block is lowered on, then the truck pulls away in one movement and keeps gathering speed
-    const small = Math.min(1, tw * .155 / bw), hitch = W < 800 ? W * .04 : W * .16, load = .62;
+    const small = Math.min(1, tw * .155 / bw), hitch = W < 800 && W < H ? W * .04 : W * .16, load = .62;
     const go = part(t, .84, 2.5), run = go * go * (.42 + .58 * go * go), slide = ease(part(t, .84, 1.6));
     const tx = hitch + run * (W * 1.3 - hitch), ty = road + sink - th * 0.99894;
     move(truck, tx, ty);
@@ -86,7 +95,6 @@
     move(truck2, x, 0); spin(truck2, x / (truck2.offsetWidth * .062) * 57.3 * .5);
   }
 
-  const still = location.search.includes('still'), FREE = innerWidth < 800 || matchMedia('(pointer:coarse)').matches;   // phones and tablets: the scenes follow the finger
   let then = performance.now(), before = scrollY;
   function frame(now) {
     if (still) at = scrollY;
@@ -100,8 +108,8 @@ const dt = Math.min(100, now - then); then = now;
     } else if (FREE && !still) { at += (scrollY - at) * (1 - Math.exp(-dt / 70)); if (Math.abs(scrollY - at) < .4) at = scrollY; }
     else if (still || scrollY >= areaTop || at >= areaTop) at = scrollY;
     else at += clamp(scrollY - at, -dt * H / PACE, dt * H / PACE);   // scrollbar dragged: follow at the same pace
-    const key = at.toFixed(1), q = clamp((at - haulTop) / haulLen) * 2.5;
-    logo.style.opacity = W < 800 ? 1 - part(q, .08, .25) + part(q, .74, .84) : 1;   // small screens: the chain hangs where the logo is
+    const key = at.toFixed(1), q = clock(at);
+    logo.style.opacity = W < 800 && W < H ? 1 - part(q, .08, .25) + part(q, .74, .84) : 1;   // small screens: the chain hangs where the logo is
 
     if (key !== last) {
       last = key;
@@ -161,7 +169,7 @@ const dt = Math.min(100, now - then); then = now;
     if (id !== 'top') { el.tabIndex = -1; el.focus({ preventScroll: true }); }
   }));
   let past = false, wide = 0;
-  const again = () => { if (innerWidth !== wide || Math.abs(innerHeight - H) > 130) { wide = innerWidth; const held = !still && !FREE && !run && scrollY < areaTop - 2 && wide ? stop : -1; run = null; measure(); if (held > 0) { scrollTo({ top: stops[held], behavior: 'instant' }); at = scrollY; } } };
+  const again = () => { if (innerWidth !== wide || (!FREE && Math.abs(innerHeight - H) > 130)) { wide = innerWidth; const held = !still && !FREE && !run && scrollY < areaTop - 2 && wide ? stop : -1; run = null; measure(); if (held > 0) { scrollTo({ top: stops[held], behavior: 'instant' }); at = scrollY; } } };
   addEventListener('resize', again); again();
   addEventListener('load', () => { measure(); if (!still && !FREE && scrollY > 2) settle(); }); if (document.fonts) document.fonts.ready.then(measure);
   new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); o.disconnect(); } }), { threshold: .3 }).observe($('permits'));
