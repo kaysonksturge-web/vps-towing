@@ -10,7 +10,8 @@
   // phones and tablets: the page scrolls natively, the scenes follow the finger, and the services stand still
   const still = location.search.includes('still'), FREE = innerWidth < 800 || matchMedia('(pointer:coarse)').matches;
   if (FREE) document.documentElement.classList.add('touch');
-  const READ = FREE ? 2.15 : .84, LONG = FREE ? 3.3 : 1.84;      // screens of scrolling: where the truck starts to leave, where the scene ends
+  const DROP = FREE ? .5 : .85, PARK = .66 + DROP;      // screens of scrolling: the hook lowering the block (bigger = slower), and the truck loaded
+  const READ = FREE ? PARK + 1.31 : PARK, LONG = READ + (FREE ? 1.15 : 1);      // screens of scrolling: where the truck starts to leave, where the scene ends
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const part = (p, a, b) => clamp((p - a) / (b - a));
   const ease = t => t * t * (3 - 2 * t);
@@ -36,13 +37,13 @@
     haulTop = top(haul); haulLen = haul.offsetHeight - view; areaTop = top(area); areaH = area.offsetHeight;
     last = ''; past = false;
     const u = haulLen / LONG, end = haulTop + haulLen;
-    stops = [haulTop, haulTop + u * .84, end + H * .08, end + H, areaTop].map(Math.round);
+    stops = [haulTop, haulTop + u * PARK, end + H * .08, end + H, areaTop].map(Math.round);
   }
 
   // one screen of scrolling = 1 on this clock; the truck scene runs from 0 to 2.5
   function clock(y) {
     const s = clamp((y - haulTop) / haulLen) * LONG;
-    return Math.min(s, .84) + part(s, READ, LONG) * 1.66;      // the truck stays parked while the services are being read
+    return Math.min(s, .44) + part(s, .44, .44 + DROP) * .18 + part(s, .44 + DROP, PARK) * .22 + part(s, READ, LONG) * 1.66;      // the truck stays parked while the services are being read
   }
   function sceneHaul(y) {
     const t = clock(y), sink = tw * (0.035638 + .008);

@@ -59,7 +59,7 @@ nav a{color:#fff;text-decoration:none;font-weight:500;font-size:.9em;line-height
 .tape i{display:inline-block;width:.34em;height:.34em;margin:0 .35em .12em;background:var(--teal);transform:skewX(-14deg)}
 .chain{display:block;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 104'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Crect x='7' y='7' width='26' height='58' rx='13' stroke='%230d1114' stroke-width='12'/%3E%3Crect x='7' y='7' width='26' height='58' rx='13' stroke='%2394979c' stroke-width='8'/%3E%3Cpath d='M20 58V104M20 0V14' stroke='%230d1114' stroke-width='12'/%3E%3Cpath d='M20 58V104M20 0V14' stroke='%2394979c' stroke-width='8'/%3E%3C/g%3E%3C/svg%3E") center bottom/100% auto repeat-y}
 
-.go .haul{height:284vh}.go .mark{top:80vh}
+.go .haul{height:351vh}.go .mark{top:80vh}
 .go .haul .stage,.go .hours .stage{position:sticky;top:0;height:100vh;overflow:hidden}
 #svh{position:absolute;visibility:hidden;height:100vh;height:100svh}
 .go .word{position:absolute;inset:35vh 0 auto;padding:0;align-items:center}
@@ -79,7 +79,7 @@ nav a{color:#fff;text-decoration:none;font-weight:500;font-size:.9em;line-height
 .go .track{flex-wrap:nowrap;width:max-content}
 .go .track>div{flex:none;width:clamp(250px,23vw,820px)}.go .track>.wide{width:clamp(290px,38vw,1400px)}
 /* every service at once, standing still under the parked truck */
-.touch .haul{height:420vh}.go .tape{display:none}.go .panel{justify-content:flex-start}
+.touch .haul{height:452vh}.go .tape{display:none}.go .panel{justify-content:flex-start}
 .go .track{display:grid;width:100%;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,3.4vh,44px) 22px;align-content:start;padding-block:clamp(22px,4vh,54px) 0}
 .go .track>div,.go .track>.wide{width:auto}.go .track>.wide{grid-column:1/-1}.go .track>.wide p{max-width:34em;margin-top:.6em}
 .go .track h3{font-size:clamp(18px,min(1.8vw,3.9vh),54px)}.go .track>div:not(.wide) p{font-size:clamp(15px,min(1.15vw,2.3vh),30px);line-height:1.45;margin-top:.55em}.go .track>.wide p{font-size:clamp(15px,min(1.2vw,2.4vh),31px);max-width:none;line-height:1.45}
