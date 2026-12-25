@@ -18,7 +18,7 @@
   const ease = t => t * t * (3 - 2 * t);
   const mix = (a, b, t) => a + (b - a) * t;
   const move = (el, x, y, more = '') => { el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)${more}`; };
-  const haul = $('haul'), area = $('area'), truck = $('truck'), truck2 = $('truck2'), panel = $('panel');
+  const haul = $('haul'), hours = $('hours'), area = $('area'), truck = $('truck'), truck2 = $('truck2'), panel = $('panel');
   const spin = (t, deg) => t.querySelectorAll('.wheel').forEach(w => { w.style.transform = `rotate(${deg.toFixed(1)}deg)`; });
   let W, H, view, ground, tw, th, bw, rw, px, py, trackW, tapeW, haulTop, haulLen, areaTop, areaH, at = scrollY, last = '';
 
@@ -116,7 +116,7 @@ const dt = Math.min(100, now - then); then = now;
       last = key;
       if (at < haulTop + haulLen || !past) sceneHaul(at);
       past = at >= haulTop + haulLen;
-      if (at > haulTop + haulLen - H && at < areaTop + H) sceneHours(at);
+      if (hours.offsetParent !== null && at > haulTop + haulLen - H && at < areaTop + H) sceneHours(at);
       if (at > areaTop - H * 1.1 && at < areaTop + areaH) sceneArea(at);
     }
     requestAnimationFrame(frame);

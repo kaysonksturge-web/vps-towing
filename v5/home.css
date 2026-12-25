@@ -185,3 +185,7 @@ footer img{width:clamp(130px,8vw,240px);height:auto}footer a{color:#fff}.links{d
   footer{grid-template-columns:1fr}
 }
 @media(max-width:460px){.call{display:none}}
+
+/* phones: no day-and-night scene, the service area slides in as the truck leaves */
+picture{display:contents}
+@media (max-width:599px), (max-height:599px) and (pointer:coarse){.hours{display:none}}
