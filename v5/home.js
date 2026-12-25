@@ -86,7 +86,8 @@
     move(truck2, x, 0); spin(truck2, x / (truck2.offsetWidth * .062) * 57.3 * .5);
   }
 
-  const still = location.search.includes('still'); let then = performance.now(), before = scrollY;
+  const still = location.search.includes('still'), FREE = innerWidth < 800 || matchMedia('(pointer:coarse)').matches;   // phones and tablets: the scenes follow the finger
+  let then = performance.now(), before = scrollY;
   function frame(now) {
     if (still) at = scrollY;
     const top = document.querySelector('header'), down = scrollY - before; if (Math.abs(down) > 4) { top.classList.toggle('away', down > 0 && scrollY > areaTop - H * .6 && !nav.classList.contains('open')); before = scrollY; }
@@ -95,8 +96,9 @@ const dt = Math.min(100, now - then); then = now;
     if (run) {                                   // a scene is playing: time decides, not the scroll wheel
       const k = clamp((now - run.start) / run.time);
       at = mix(run.from, run.to, mix(k, ease(k), .7)); scrollTo({ top: at, behavior: 'instant' });
-      if (k === 1) { at = run.to; stop = run.index; run = null; ended = now; html.classList.remove('hold'); if (next) { const dir = next; next = 0; if (inside(dir)) step(dir); } }
-    } else if (still || scrollY >= areaTop || at >= areaTop) at = scrollY;
+      if (k === 1) { at = run.to; stop = run.index; run = null; ended = now; }
+    } else if (FREE && !still) { at += (scrollY - at) * (1 - Math.exp(-dt / 70)); if (Math.abs(scrollY - at) < .4) at = scrollY; }
+    else if (still || scrollY >= areaTop || at >= areaTop) at = scrollY;
     else at += clamp(scrollY - at, -dt * H / PACE, dt * H / PACE);   // scrollbar dragged: follow at the same pace
     const key = at.toFixed(1), q = clamp((at - haulTop) / haulLen) * 2.5;
     logo.style.opacity = W < 800 ? 1 - part(q, .08, .25) + part(q, .74, .84) : 1;   // small screens: the chain hangs where the logo is
@@ -111,20 +113,20 @@ const dt = Math.min(100, now - then); then = now;
     requestAnimationFrame(frame);
   }
   const logo = document.querySelector('.logo');
-  // Scenes play at one fixed pace. A scroll, swipe or key press starts the next one; how hard you scroll makes no difference.
-  const html = document.documentElement, SMALL = innerWidth < 800, PACE = SMALL ? 620 : 1300;      // milliseconds for one screen of movement
-  let stops = [0], stop = 0, run = null, ended = 0, wheelAt = 0, wheelBy = 0, next = 0, touch = null, idle = 0;
+  // Scenes play at one fixed pace. A scroll or key press starts the next one; how hard you scroll makes no difference.
+  const html = document.documentElement, PACE = 1300;      // milliseconds for one screen of movement
+  let stops = [0], stop = 0, run = null, ended = 0, wheelAt = 0, wheelBy = 0, idle = 0;
   const play = index => {
     index = clamp(index, 0, stops.length - 1); const to = stops[index], from = at < areaTop ? at : scrollY;
     if (Math.abs(to - from) < 2) { stop = index; return; }
-    clearTimeout(idle); const time = Math.max(SMALL ? 320 : 450, Math.abs(to - from) / H * PACE);
+    clearTimeout(idle); const time = Math.max(450, Math.abs(to - from) / H * PACE);
     run = { from, to, index, start: performance.now(), time };
   };
   const inside = dir => scrollY < areaTop - 2 || (dir < 0 && scrollY <= areaTop + 2);
   const step = dir => {                                    // the next resting point from wherever the page is
     if (dir > 0) play(stops.findIndex(y => y > scrollY + 4)); else play(stops.length - 1 - [...stops].reverse().findIndex(y => y < scrollY - 4));
   };
-  if (!still) {
+  if (!still && !FREE) {
     addEventListener('wheel', e => {
       if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return;
       const now = performance.now(), by = Math.abs(e.deltaY) * (e.deltaMode === 1 ? 33 : 1), gap = now - wheelAt, before = wheelBy, dir = Math.sign(e.deltaY);
@@ -133,17 +135,6 @@ const dt = Math.min(100, now - then); then = now;
       const fresh = gap > 140 || (by >= 20 && by >= before && now - ended > 250);   // not the tail of a trackpad flick
       if (now - ended < 1500 && !fresh) { e.preventDefault(); return; }
       if (inside(dir) || (dir < 0 && scrollY - by < areaTop)) { e.preventDefault(); if (now - ended > 120) step(dir); }
-    }, { passive: false });
-    addEventListener('touchstart', e => { touch = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, used: false } : null; }, { passive: true });
-    addEventListener('touchmove', e => {
-      if (!touch || e.touches.length > 1 || !e.cancelable) return;
-      const dx = touch.x - e.touches[0].clientX, dy = touch.y - e.touches[0].clientY;
-      if (run || touch.used) {                             // a swipe during a scene is remembered and plays next
-        e.preventDefault(); if (run && !touch.used && Math.abs(dy) > 24 && Math.abs(dy) > Math.abs(dx)) { touch.used = true; next = Math.sign(dy); }
-        return;
-      }
-      if (Math.abs(dy) < Math.abs(dx) || !dy || !inside(Math.sign(dy))) return;
-      e.preventDefault(); if (Math.abs(dy) > 12) { touch.used = true; step(Math.sign(dy)); }
     }, { passive: false });
     addEventListener('keydown', e => {
       if (e.altKey || e.ctrlKey || e.metaKey || (e.key === ' ' && e.target.closest('a,button'))) return;
@@ -154,7 +145,7 @@ const dt = Math.min(100, now - then); then = now;
     addEventListener('scroll', () => {
       const up = scrollY < was; was = scrollY; if (run) return;
       clearTimeout(idle); if (scrollY >= areaTop - 2) return;
-      if (up && at >= areaTop) { if (matchMedia('(pointer:coarse)').matches) html.classList.add('hold'); step(-1); return; }   // came up from the sections below
+      if (up && at >= areaTop) { step(-1); return; }   // came up from the sections below
       idle = setTimeout(settle, 220);
     }, { passive: true });
   }
@@ -163,16 +154,16 @@ const dt = Math.min(100, now - then); then = now;
   const main = document.querySelector('main');
   document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
     const id = a.hash.slice(1), el = $(id); if (!el) return; e.preventDefault();
-    run = null; next = 0; html.classList.remove('hold'); ended = 0; clearTimeout(idle);
+    run = null; ended = 0; clearTimeout(idle);
     const y = id === 'top' ? 0 : id === 'managers' ? stops[1] : Math.round(el.getBoundingClientRect().top + scrollY);
     scrollTo({ top: y, behavior: 'instant' }); at = scrollY; last = ''; past = false; history.pushState(null, '', a.hash);
     main.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: 'ease-out' });
     if (id !== 'top') { el.tabIndex = -1; el.focus({ preventScroll: true }); }
   }));
   let past = false, wide = 0;
-  const again = () => { if (innerWidth !== wide || Math.abs(innerHeight - H) > 130) { wide = innerWidth; const held = !still && !run && scrollY < areaTop - 2 && wide ? stop : -1; run = null; measure(); if (held > 0) { scrollTo({ top: stops[held], behavior: 'instant' }); at = scrollY; } } };
+  const again = () => { if (innerWidth !== wide || Math.abs(innerHeight - H) > 130) { wide = innerWidth; const held = !still && !FREE && !run && scrollY < areaTop - 2 && wide ? stop : -1; run = null; measure(); if (held > 0) { scrollTo({ top: stops[held], behavior: 'instant' }); at = scrollY; } } };
   addEventListener('resize', again); again();
-  addEventListener('load', () => { measure(); if (!still && scrollY > 2) settle(); }); if (document.fonts) document.fonts.ready.then(measure);
+  addEventListener('load', () => { measure(); if (!still && !FREE && scrollY > 2) settle(); }); if (document.fonts) document.fonts.ready.then(measure);
   new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); o.disconnect(); } }), { threshold: .3 }).observe($('permits'));
   requestAnimationFrame(frame);
   setTimeout(() => document.querySelector('.wipe').remove(), 1700);
