@@ -11,6 +11,7 @@
   const still = location.search.includes('still'), FREE = innerWidth < 800 || matchMedia('(pointer:coarse)').matches;
   if (FREE) document.documentElement.classList.add('touch');
   const DROP = FREE ? .5 : .85, PARK = .66 + DROP;      // screens of scrolling: the hook lowering the block (bigger = slower), and the truck loaded
+  const NIGHT = 1.8;      // screens of scrolling for day to turn into night
   const READ = FREE ? PARK + 1.31 : PARK, LONG = READ + (FREE ? 1.15 : 1);      // screens of scrolling: where the truck starts to leave, where the scene ends
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const part = (p, a, b) => clamp((p - a) / (b - a));
@@ -37,7 +38,7 @@
     haulTop = top(haul); haulLen = haul.offsetHeight - view; areaTop = top(area); areaH = area.offsetHeight;
     last = ''; past = false;
     const u = haulLen / LONG, end = haulTop + haulLen;
-    stops = [haulTop, haulTop + u * PARK, end + H * .08, end + H, areaTop].map(Math.round);
+    stops = [haulTop, haulTop + u * PARK, end + H * .08, end + H * NIGHT, areaTop].map(Math.round);
   }
 
   // one screen of scrolling = 1 on this clock; the truck scene runs from 0 to 2.5
@@ -80,13 +81,13 @@
   }
 
   function sceneHours(y) {
-    const t = (y - haulTop - haulLen) / H, n = part(t, .2, .95), said = ease(part(t, -.3, .02)), under = clamp((y - areaTop + H) / H);
-    const edge = 122 - ease(n) * 144;
-    $('night').style.clipPath = `polygon(${edge + 11}% 0,130% 0,130% 100%,${edge - 11}% 100%)`;
-    $('nite').style.opacity = part(n, .35, .8);
+    const t = (y - haulTop - haulLen) / H, n = part(t, .14, NIGHT - .08), said = ease(part(t, -.3, .02)), under = clamp((y - areaTop + H) / H);
+    $('dusk').style.opacity = (ease(part(n, 0, .62)) * .97).toFixed(3);
+    $('night').style.opacity = ease(part(n, .4, 1)).toFixed(3);
+    $('nite').style.opacity = ease(part(n, .45, .95));
     $('cap').style.opacity = said * (1 - part(under, 0, .28)); move($('cap'), 0, (1 - said) * 40);
     move($('frame'), 0, -under * H * .22);      // drifts slower than the section sliding over it
-    const min = Math.round(mix(8 * 60, 23 * 60, n) / 5) * 5, h = Math.floor(min / 60);
+    const min = Math.round((8 * 60 + part(n, 0, .5) * 720 + part(n, .5, 1) * 180) / 5) * 5, h = Math.floor(min / 60);
     const text = `${h % 12 || 12}:${String(min % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
     if ($('clock').textContent !== text) $('clock').textContent = text;
   }

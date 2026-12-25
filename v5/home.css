@@ -97,12 +97,14 @@ nav a{color:#fff;text-decoration:none;font-weight:500;font-size:.9em;line-height
 .hours{background:var(--ink)}
 /* the photo waits, fully masked, above the truck scene; the next section slides over it at the end */
 [tabindex="-1"]:focus{outline:none}
-.go .hours{height:400vh;margin-top:-190vh;z-index:3;background:none;pointer-events:none}
+.go .hours{height:480vh;margin-top:-190vh;z-index:3;background:none;pointer-events:none}
 .go .hours~*{position:relative;z-index:4}.go .area{margin-top:-100vh}
-.go :is(.frame,.day,.night,.cap){will-change:transform}
+.go :is(.frame,.day,.cap){will-change:transform}.go :is(.dusk,.night){will-change:opacity;opacity:0}
 .frame{position:relative;height:80vh;overflow:hidden;background:#07090a}
 .go .frame{height:100%}
 .frame .day{width:100%;height:100%;object-fit:cover;object-position:35% 45%}
+/* evening: the sky warms, the light goes, then the truck's lights come up out of the dark */
+.dusk{position:absolute;inset:0;opacity:0;background:linear-gradient(#0c1424,#1c1416 55%,#07090a)}
 .night{position:absolute;inset:0;background:#07090a}
 .night::after{content:"";position:absolute;inset:0 0 auto;height:26%;background:linear-gradient(#07090ae0,#0000)}
 .night img{width:min(100%,2200px);height:100%;margin:auto;object-fit:cover;object-position:55% 60%}
@@ -114,7 +116,7 @@ nav a{color:#fff;text-decoration:none;font-weight:500;font-size:.9em;line-height
 /* upright screens: the whole width of each photo, with the title below it */
 @media(max-aspect-ratio:1/1){
   .frame{background:var(--ink)}.night{background:var(--ink)}
-  .frame .day,.night img{position:absolute;left:0;top:clamp(84px,13svh,150px);width:100%;height:min(108vw,60svh)}
+  .frame .day,.night img,.dusk{position:absolute;left:0;top:clamp(84px,13svh,150px);width:100%;height:min(108vw,60svh)}
   .frame .day{object-position:33% 50%}.night img{object-position:36% 50%}.night::after{display:none}
   .cap{background:none;padding-top:0;bottom:6svh}.go .cap{bottom:calc(100vh - 94svh)}
 }
