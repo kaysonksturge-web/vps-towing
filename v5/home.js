@@ -94,8 +94,8 @@
 const dt = Math.min(100, now - then); then = now;
     if (run) {                                   // a scene is playing: time decides, not the scroll wheel
       const k = clamp((now - run.start) / run.time);
-      at = mix(run.from, run.to, ease(k)); scrollTo({ top: at, behavior: 'instant' });
-      if (k === 1) { at = run.to; stop = run.index; run = null; ended = now; html.classList.remove('hold'); }
+      at = mix(run.from, run.to, mix(k, ease(k), .7)); scrollTo({ top: at, behavior: 'instant' });
+      if (k === 1) { at = run.to; stop = run.index; run = null; ended = now; html.classList.remove('hold'); if (next) { const dir = next; next = 0; if (inside(dir)) step(dir); } }
     } else if (still || scrollY >= areaTop || at >= areaTop) at = scrollY;
     else at += clamp(scrollY - at, -dt * H / PACE, dt * H / PACE);   // scrollbar dragged: follow at the same pace
     const key = at.toFixed(1), q = clamp((at - haulTop) / haulLen) * 2.5;
@@ -112,13 +112,12 @@ const dt = Math.min(100, now - then); then = now;
   }
   const logo = document.querySelector('.logo');
   // Scenes play at one fixed pace. A scroll, swipe or key press starts the next one; how hard you scroll makes no difference.
-  const html = document.documentElement, PACE = 1600;      // milliseconds for one screen of movement
-  let stops = [0], stop = 0, run = null, ended = 0, wheelAt = 0, wheelBy = 0, touch = null, idle = 0;
+  const html = document.documentElement, SMALL = innerWidth < 800, PACE = SMALL ? 950 : 1600;      // milliseconds for one screen of movement
+  let stops = [0], stop = 0, run = null, ended = 0, wheelAt = 0, wheelBy = 0, next = 0, touch = null, idle = 0;
   const play = index => {
     index = clamp(index, 0, stops.length - 1); const to = stops[index], from = at < areaTop ? at : scrollY;
     if (Math.abs(to - from) < 2) { stop = index; return; }
-    clearTimeout(idle); let time = Math.max(500, Math.abs(to - from) / H * PACE);
-    if (from < stops[2] - 4 && to === stops[2] && from >= stops[1] - 4) time = Math.max(time, (trackW - W) / W * 1000);      // narrow screens: time to read each service
+    clearTimeout(idle); const time = Math.max(450, Math.abs(to - from) / H * PACE);
     run = { from, to, index, start: performance.now(), time };
   };
   const inside = dir => scrollY < areaTop - 2 || (dir < 0 && scrollY <= areaTop + 2);
@@ -139,7 +138,10 @@ const dt = Math.min(100, now - then); then = now;
     addEventListener('touchmove', e => {
       if (!touch || e.touches.length > 1 || !e.cancelable) return;
       const dx = touch.x - e.touches[0].clientX, dy = touch.y - e.touches[0].clientY;
-      if (run || touch.used) { e.preventDefault(); return; }
+      if (run || touch.used) {                             // a swipe during a scene is remembered and plays next
+        e.preventDefault(); if (run && !touch.used && Math.abs(dy) > 24 && Math.abs(dy) > Math.abs(dx)) { touch.used = true; next = Math.sign(dy); }
+        return;
+      }
       if (Math.abs(dy) < Math.abs(dx) || !dy || !inside(Math.sign(dy))) return;
       e.preventDefault(); if (Math.abs(dy) > 12) { touch.used = true; step(Math.sign(dy)); }
     }, { passive: false });
@@ -161,7 +163,7 @@ const dt = Math.min(100, now - then); then = now;
   const main = document.querySelector('main');
   document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
     const id = a.hash.slice(1), el = $(id); if (!el) return; e.preventDefault();
-    run = null; html.classList.remove('hold'); ended = 0; clearTimeout(idle);
+    run = null; next = 0; html.classList.remove('hold'); ended = 0; clearTimeout(idle);
     const y = id === 'top' ? 0 : id === 'managers' ? stops[1] : Math.round(el.getBoundingClientRect().top + scrollY);
     scrollTo({ top: y, behavior: 'instant' }); at = scrollY; last = ''; past = false; history.pushState(null, '', a.hash);
     main.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: 'ease-out' });
