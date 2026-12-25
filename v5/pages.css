@@ -203,3 +203,19 @@ dialog button:hover{text-decoration:underline}
 }
 @media(max-width:380px){.num{font-size:12vw}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* version 5: frequently asked questions */
+.asks{padding-block:clamp(20px,3vw,60px) clamp(64px,7vw,150px)}
+.asks section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);gap:20px clamp(30px,5vw,120px);padding-top:clamp(40px,4.6vw,96px);scroll-margin-top:60px}
+.asks h2{position:sticky;top:110px;align-self:start;font-size:clamp(30px,2.7vw,58px)}
+.asks details{border-bottom:1px solid #cfd8d9}.asks details:first-child{border-top:1px solid #cfd8d9}
+.asks summary{display:flex;justify-content:space-between;align-items:center;gap:26px;padding:clamp(18px,1.5vw,30px) 2px;font-weight:650;font-size:clamp(18px,1.25vw,27px);line-height:1.35;color:var(--ink);cursor:pointer;list-style:none}
+.asks summary::-webkit-details-marker{display:none}.asks summary:hover{color:var(--link)}
+.asks summary::after{content:"";flex:none;width:17px;height:17px;background:linear-gradient(var(--link) 0 0) 50%/100% 2px no-repeat,linear-gradient(var(--link) 0 0) 50%/2px 100% no-repeat;transition:transform .25s}
+.asks details[open] summary::after{background-size:100% 2px,0 0;transform:rotate(180deg)}
+.asks a[href^="tel"]{white-space:nowrap}
+.ans{max-width:44em;font-size:clamp(17px,1.1vw,24px);padding:0 44px clamp(22px,1.9vw,38px) 2px}.ans p+ul,.ans ul+p{margin-top:12px}.ans ul{padding-left:1.2em}.ans li{margin-top:5px}.ans li::marker{color:var(--teal)}
+.more{font-size:clamp(17px,1.1vw,24px);margin-top:clamp(44px,4.6vw,90px);font-weight:600;color:var(--ink)}
+@supports(interpolate-size:allow-keywords){.asks{interpolate-size:allow-keywords}.asks details::details-content{height:0;overflow:clip;transition:height .28s ease,content-visibility .28s allow-discrete}.asks details[open]::details-content{height:auto}}
+@media(max-width:900px){.asks section{grid-template-columns:minmax(0,1fr)}.asks h2{position:static}.ans{padding-right:0}}
+@media(prefers-reduced-motion:reduce){.asks *,.asks details::details-content{transition:none!important}}
