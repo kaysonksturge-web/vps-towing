@@ -84,10 +84,9 @@
     const t = (y - haulTop - haulLen) / H, n = part(t, .14, NIGHT - .08), said = ease(part(t, -.3, .02)), under = clamp((y - areaTop + H) / H);
     $('dusk').style.opacity = (ease(part(n, NINE, .74)) * .97).toFixed(3);
     $('night').style.opacity = ease(part(n, .6, 1)).toFixed(3);
-    $('nite').style.opacity = ease(part(n, .62, .97));
     $('cap').style.opacity = said * (1 - part(under, 0, .28)); move($('cap'), 0, (1 - said) * 40);
     move($('frame'), 0, -under * H * .22);      // drifts slower than the section sliding over it
-    const min = Math.round((8 * 60 + part(n, 0, NINE) * 780 + part(n, NINE, 1) * 150) / 5) * 5, h = Math.floor(min / 60);
+    const min = Math.round((8 * 60 + part(n, 0, NINE) * 780 + part(n, NINE, 1) * 360) / 5) * 5, h = Math.floor(min / 60) % 24;
     const text = `${h % 12 || 12}:${String(min % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
     if ($('clock').textContent !== text) $('clock').textContent = text;
   }
