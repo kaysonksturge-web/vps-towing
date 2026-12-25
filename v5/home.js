@@ -112,7 +112,7 @@ const dt = Math.min(100, now - then); then = now;
   }
   const logo = document.querySelector('.logo');
   // Scenes play at one fixed pace. A scroll, swipe or key press starts the next one; how hard you scroll makes no difference.
-  const html = document.documentElement, SMALL = innerWidth < 800, PACE = SMALL ? 950 : 1600;      // milliseconds for one screen of movement
+  const html = document.documentElement, SMALL = innerWidth < 800, PACE = SMALL ? 950 : 1300;      // milliseconds for one screen of movement
   let stops = [0], stop = 0, run = null, ended = 0, wheelAt = 0, wheelBy = 0, next = 0, touch = null, idle = 0;
   const play = index => {
     index = clamp(index, 0, stops.length - 1); const to = stops[index], from = at < areaTop ? at : scrollY;
