@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Compare V5 and V6 | VPS Towing &amp; Recovery</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px Arial,sans-serif;color:white;background:#101d23;display:flex;flex-direction:column;height:100vh;height:100dvh}
+header{display:flex;gap:6px;align-items:center;padding:7px 12px;flex-wrap:wrap}
+strong{margin-right:auto}button,a{font:inherit;color:inherit;cursor:pointer;border:none;border-radius:3px;background:#2b4149;padding:10px 16px}
+button[aria-pressed=true]{background:#37d3cc;color:#06171e}a{text-decoration:none;background:none}a:hover{text-decoration:underline}
+main{display:flex;gap:4px;min-height:0;flex:1}iframe{flex:1;min-width:0;border:none;background:white}
+@media(max-width:720px){strong,#both{display:none}header{padding:6px;gap:4px}button,a{font-size:14px;padding:10px}a{margin-left:auto}}
+</style></head><body>
+<header><strong>VPS design comparison</strong>
+<button aria-pressed="false" id="five">V5</button>
+<button aria-pressed="true" id="six">V6</button>
+<button aria-pressed="false" id="both">Side by side</button>
+<a href="./" target="_blank" rel="noopener">Open V6 ↗</a>
+</header>
+<main><iframe title="V5" src="../v5/" hidden></iframe><iframe title="V6" src="./"></iframe></main>
+<script>
+const [v5,v6]=document.querySelectorAll('iframe'), link=document.querySelector('a');
+const small=matchMedia('(max-width:720px)');
+function show(which){
+  if(small.matches&&which==='both')which='six';
+  document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.id===which)));
+  v5.hidden=which==='six';v6.hidden=which==='five';
+  link.hidden=which==='both';
+  link.textContent=which==='five'?'Open V5 ↗':'Open V6 ↗';
+  link.href=which==='five'?'../v5/':'./';
+  document.querySelector('strong').textContent=which==='both'?'V5 left  /  V6 right':'VPS design comparison';
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.id));
+small.addEventListener('change',()=>{if(!v5.hidden&&!v6.hidden)show('six')});
+</script></body></html>
