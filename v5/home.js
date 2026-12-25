@@ -112,13 +112,13 @@ const dt = Math.min(100, now - then); then = now;
   }
   const logo = document.querySelector('.logo');
   // Scenes play at one fixed pace. A scroll, swipe or key press starts the next one; how hard you scroll makes no difference.
-  const html = document.documentElement, PACE = 2900;      // milliseconds for one screen of movement
+  const html = document.documentElement, PACE = 1600;      // milliseconds for one screen of movement
   let stops = [0], stop = 0, run = null, ended = 0, wheelAt = 0, wheelBy = 0, touch = null, idle = 0;
   const play = index => {
     index = clamp(index, 0, stops.length - 1); const to = stops[index], from = at < areaTop ? at : scrollY;
     if (Math.abs(to - from) < 2) { stop = index; return; }
-    clearTimeout(idle); let time = Math.max(700, Math.abs(to - from) / H * PACE);
-    if (from < stops[2] - 4 && to === stops[2] && from >= stops[1] - 4) time = Math.max(time, (trackW - W) / W * 1700);      // narrow screens: time to read each service
+    clearTimeout(idle); let time = Math.max(500, Math.abs(to - from) / H * PACE);
+    if (from < stops[2] - 4 && to === stops[2] && from >= stops[1] - 4) time = Math.max(time, (trackW - W) / W * 1000);      // narrow screens: time to read each service
     run = { from, to, index, start: performance.now(), time };
   };
   const inside = dir => scrollY < areaTop - 2 || (dir < 0 && scrollY <= areaTop + 2);
