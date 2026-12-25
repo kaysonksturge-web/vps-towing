@@ -82,6 +82,7 @@ nav a{color:#fff;text-decoration:none;font-weight:500;font-size:.9em;line-height
 /* scene 2 */
 .hours{background:var(--ink)}
 /* the photo waits, fully masked, above the truck scene; the next section slides over it at the end */
+html.hold{overflow:hidden}[tabindex="-1"]:focus{outline:none}
 .go .hours{height:400vh;margin-top:-190vh;z-index:3;background:none;pointer-events:none}
 .go .hours~*{position:relative;z-index:4}.go .area{margin-top:-100vh}
 .go :is(.frame,.day,.night,.cap){will-change:transform}

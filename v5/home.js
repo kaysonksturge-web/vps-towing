@@ -30,6 +30,8 @@
     const top = el => el.getBoundingClientRect().top + scrollY;
     haulTop = top(haul); haulLen = haul.offsetHeight - H; areaTop = top(area); areaH = area.offsetHeight;
     last = ''; past = false;
+    const u = haulLen / 2.5, end = haulTop + haulLen;
+    stops = [haulTop, haulTop + u * .84, haulTop + u * 1.64, end + H * .08, end + H, areaTop].map(Math.round);
   }
 
   // one screen of scrolling = 1 on this clock; the truck scene runs from 0 to 2.5
@@ -41,20 +43,20 @@
     $('intro').style.visibility = t > .24 ? 'hidden' : '';
     move($('under'), 0, gone * H * .1); move($('intro'), 0, 0);
     // the road rises with the truck already standing on it
-    const up = ease(part(t, .08, .58)), below = H * .52 + th * 1.1, road = ground + (1 - up) * below; move(panel, 0, (1 - up) * below);
+    const up = ease(part(t, .07, .5)), below = H * .52 + th * 1.1, road = ground + (1 - up) * below; move(panel, 0, (1 - up) * below);
     // the block is lowered on, then the truck pulls away in one movement and keeps gathering speed
-    const small = Math.min(1, tw * .155 / bw), hitch = W < 800 ? W * .04 : W * .16, load = .78;
-    const go = part(t, .84, 2.5), run = go * go * (.42 + .58 * go * go), slide = ease(part(t, .84, 1.95));
+    const small = Math.min(1, tw * .155 / bw), hitch = W < 800 ? W * .04 : W * .16, load = .62;
+    const go = part(t, .84, 2.5), run = go * go * (.42 + .58 * go * go), slide = ease(part(t, .84, 1.6));
     const tx = hitch + run * (W * 1.3 - hitch), ty = road + sink - th * 0.99894;
     move(truck, tx, ty);
     const dist = tx + slide * (trackW - W); move($('dash'), -(((dist % 200) + 200) % 200), 0); spin(truck, dist / (tw * .062) * 57.3 * .5);
-    const shrink = ease(part(t, .05, .5)), drop = ease(part(t, .5, load)), rest = hitch + tw * 0.094431, deck = ty + th * 0.78453;
+    const shrink = ease(part(t, .04, .44)), drop = ease(part(t, .44, load)), rest = hitch + tw * 0.094431, deck = ty + th * 0.78453;
     const wait = Math.max(H * .3, ground - th * .62), towed = t >= load;
     const bx = towed ? tx + tw * 0.094431 : mix(px, rest, shrink), by = towed ? deck : mix(mix(py, wait, shrink), deck, drop), k = mix(1, small, shrink);
     const bump = go > 0 && go < 1 ? Math.sin(dist / 38) * .8 : 0;
     move($('block'), bx - bw / 2, by - bw + bump, ` scale(${k.toFixed(4)})`);
     // hook and chain
-    const free = ease(part(t, load, 1.1)), hookScale = mix(1, Math.max(small, .42), shrink), hh = rw * 1040 / 700;
+    const free = ease(part(t, load, .83)), hookScale = mix(1, Math.max(small, .42), shrink), hh = rw * 1040 / 700;
     const hy = (towed ? deck : by) - bw * k * 1.4 - free * H * 1.3;
     move($('rig'), (towed ? rest : bx) - rw / 2, hy - hh * .93 * hookScale, ` scale(${hookScale.toFixed(4)})`);
     $('rig').style.transformOrigin = '50% 0';
@@ -89,9 +91,15 @@
     if (still) at = scrollY;
     const top = document.querySelector('header'), down = scrollY - before; if (Math.abs(down) > 4) { top.classList.toggle('away', down > 0 && scrollY > areaTop - H * .6 && !nav.classList.contains('open')); before = scrollY; }
     top.classList.toggle('solid', scrollY > areaTop - 90);
-    at += (scrollY - at) * (1 - Math.exp(-Math.max(0, Math.min(400, now - then)) / 95)); then = now; if (Math.abs(scrollY - at) < .4) at = scrollY;
+const dt = Math.min(100, now - then); then = now;
+    if (run) {                                   // a scene is playing: time decides, not the scroll wheel
+      const k = clamp((now - run.start) / run.time);
+      at = mix(run.from, run.to, ease(k)); scrollTo({ top: at, behavior: 'instant' });
+      if (k === 1) { at = run.to; stop = run.index; run = null; ended = now; html.classList.remove('hold'); }
+    } else if (still || scrollY >= areaTop || at >= areaTop) at = scrollY;
+    else at += clamp(scrollY - at, -dt * H / PACE, dt * H / PACE);   // scrollbar dragged: follow at the same pace
     const key = at.toFixed(1), q = clamp((at - haulTop) / haulLen) * 2.5;
-    logo.style.opacity = W < 800 ? 1 - part(q, .08, .25) + part(q, 1, 1.15) : 1;   // small screens: the chain hangs where the logo is
+    logo.style.opacity = W < 800 ? 1 - part(q, .08, .25) + part(q, .74, .84) : 1;   // small screens: the chain hangs where the logo is
 
     if (key !== last) {
       last = key;
@@ -103,10 +111,66 @@
     requestAnimationFrame(frame);
   }
   const logo = document.querySelector('.logo');
+  // Scenes play at one fixed pace. A scroll, swipe or key press starts the next one; how hard you scroll makes no difference.
+  const html = document.documentElement, PACE = 2900;      // milliseconds for one screen of movement
+  let stops = [0], stop = 0, run = null, ended = 0, wheelAt = 0, wheelBy = 0, touch = null, idle = 0;
+  const play = index => {
+    index = clamp(index, 0, stops.length - 1); const to = stops[index], from = at < areaTop ? at : scrollY;
+    if (Math.abs(to - from) < 2) { stop = index; return; }
+    clearTimeout(idle); let time = Math.max(700, Math.abs(to - from) / H * PACE);
+    if (from < stops[2] - 4 && to === stops[2] && from >= stops[1] - 4) time = Math.max(time, (trackW - W) / W * 1700);      // narrow screens: time to read each service
+    run = { from, to, index, start: performance.now(), time };
+  };
+  const inside = dir => scrollY < areaTop - 2 || (dir < 0 && scrollY <= areaTop + 2);
+  const step = dir => {                                    // the next resting point from wherever the page is
+    if (dir > 0) play(stops.findIndex(y => y > scrollY + 4)); else play(stops.length - 1 - [...stops].reverse().findIndex(y => y < scrollY - 4));
+  };
+  if (!still) {
+    addEventListener('wheel', e => {
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return;
+      const now = performance.now(), by = Math.abs(e.deltaY) * (e.deltaMode === 1 ? 33 : 1), gap = now - wheelAt, before = wheelBy, dir = Math.sign(e.deltaY);
+      wheelAt = now; wheelBy = by;
+      if (run) { e.preventDefault(); return; }
+      const fresh = gap > 140 || (by >= 20 && by >= before && now - ended > 250);   // not the tail of a trackpad flick
+      if (now - ended < 1500 && !fresh) { e.preventDefault(); return; }
+      if (inside(dir) || (dir < 0 && scrollY - by < areaTop)) { e.preventDefault(); if (now - ended > 120) step(dir); }
+    }, { passive: false });
+    addEventListener('touchstart', e => { touch = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, used: false } : null; }, { passive: true });
+    addEventListener('touchmove', e => {
+      if (!touch || e.touches.length > 1 || !e.cancelable) return;
+      const dx = touch.x - e.touches[0].clientX, dy = touch.y - e.touches[0].clientY;
+      if (run || touch.used) { e.preventDefault(); return; }
+      if (Math.abs(dy) < Math.abs(dx) || !dy || !inside(Math.sign(dy))) return;
+      e.preventDefault(); if (Math.abs(dy) > 12) { touch.used = true; step(Math.sign(dy)); }
+    }, { passive: false });
+    addEventListener('keydown', e => {
+      if (e.altKey || e.ctrlKey || e.metaKey || (e.key === ' ' && e.target.closest('a,button'))) return;
+      const dir = { ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[e.key];
+      if (dir && (run || inside(dir))) { e.preventDefault(); if (!run) step(dir); }
+    });
+    let was = scrollY;
+    addEventListener('scroll', () => {
+      const up = scrollY < was; was = scrollY; if (run) return;
+      clearTimeout(idle); if (scrollY >= areaTop - 2) return;
+      if (up && at >= areaTop) { if (matchMedia('(pointer:coarse)').matches) html.classList.add('hold'); step(-1); return; }   // came up from the sections below
+      idle = setTimeout(settle, 220);
+    }, { passive: true });
+  }
+  const settle = () => { if (!run && scrollY < areaTop - 2) play(stops.reduce((b, y, i) => Math.abs(y - scrollY) < Math.abs(stops[b] - scrollY) ? i : b, 0)); };
+  // menu links go straight to their section instead of racing through the scenes
+  const main = document.querySelector('main');
+  document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+    const id = a.hash.slice(1), el = $(id); if (!el) return; e.preventDefault();
+    run = null; html.classList.remove('hold'); ended = 0; clearTimeout(idle);
+    const y = id === 'top' ? 0 : id === 'managers' ? stops[1] : Math.round(el.getBoundingClientRect().top + scrollY);
+    scrollTo({ top: y, behavior: 'instant' }); at = scrollY; last = ''; past = false; history.pushState(null, '', a.hash);
+    main.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: 'ease-out' });
+    if (id !== 'top') { el.tabIndex = -1; el.focus({ preventScroll: true }); }
+  }));
   let past = false, wide = 0;
-  const again = () => { if (innerWidth !== wide || Math.abs(innerHeight - H) > 130) { wide = innerWidth; measure(); } };
+  const again = () => { if (innerWidth !== wide || Math.abs(innerHeight - H) > 130) { wide = innerWidth; const held = !still && !run && scrollY < areaTop - 2 && wide ? stop : -1; run = null; measure(); if (held > 0) { scrollTo({ top: stops[held], behavior: 'instant' }); at = scrollY; } } };
   addEventListener('resize', again); again();
-  addEventListener('load', measure); if (document.fonts) document.fonts.ready.then(measure);
+  addEventListener('load', () => { measure(); if (!still && scrollY > 2) settle(); }); if (document.fonts) document.fonts.ready.then(measure);
   new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); o.disconnect(); } }), { threshold: .3 }).observe($('permits'));
   requestAnimationFrame(frame);
   setTimeout(() => document.querySelector('.wipe').remove(), 1700);
