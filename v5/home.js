@@ -10,9 +10,11 @@
   // phones and tablets: the page scrolls natively, the scenes follow the finger, and the services stand still
   const still = location.search.includes('still'), FREE = innerWidth < 800 || matchMedia('(pointer:coarse)').matches;
   if (FREE) document.documentElement.classList.add('touch');
-  const DROP = FREE ? .5 : .85, PARK = .66 + DROP;      // screens of scrolling: the hook lowering the block (bigger = slower), and the truck loaded
-  const NIGHT = 2.2, NINE = .36;      // screens of scrolling for the day-to-night scene, and the point in it where the clock reads 9:00 PM and dusk begins
-  const READ = FREE ? PARK + 1.31 : PARK, LONG = READ + (FREE ? 1.15 : 1);      // screens of scrolling: where the truck starts to leave, where the scene ends
+  // all lengths below are in screens of scrolling; bigger = slower
+  const PHONE = matchMedia('(max-width:599px), (max-height:599px) and (pointer:coarse)').matches;
+  const RISE = FREE ? .8 : .44, DROP = FREE ? .5 : .85, LIFT = FREE ? .35 : .22, PARK = RISE + DROP + LIFT;      // road and truck come up, the hook lowers the block, the hook leaves
+  const NIGHT = 2.2, NINE = .36;      // the day-to-night scene, and the point in it where the clock reads 9:00 PM and dusk begins
+  const READ = FREE ? PARK + .75 : PARK, LEAVE = PHONE ? 1.15 : FREE ? 1.15 : 1, LONG = READ + (PHONE ? 1.55 : LEAVE);      // services are read, the truck drives off, the scene ends
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const part = (p, a, b) => clamp((p - a) / (b - a));
   const ease = t => t * t * (3 - 2 * t);
@@ -44,8 +46,9 @@
   // one screen of scrolling = 1 on this clock; the truck scene runs from 0 to 2.5
   function clock(y) {
     const s = clamp((y - haulTop) / haulLen) * LONG;
-    return Math.min(s, .44) + part(s, .44, .44 + DROP) * .18 + part(s, .44 + DROP, PARK) * .22 + part(s, READ, LONG) * 1.66;      // the truck stays parked while the services are being read
+    return part(s, 0, RISE) * .44 + part(s, RISE, RISE + DROP) * .18 + part(s, RISE + DROP, PARK) * .22 + part(s, READ, READ + LEAVE) * 1.66;      // the truck stays parked while the services are being read
   }
+  const stage = haul.querySelector('.stage');
   function sceneHaul(y) {
     const t = clock(y), sink = tw * (0.035638 + .008);
     // the word leaves, the block stays on the hook
@@ -57,7 +60,7 @@
     const up = ease(part(t, .07, .5)), below = view - ground + H * .02 + th * 1.1, road = ground + (1 - up) * below; move(panel, 0, (1 - up) * below);
     // the block is lowered on, then the truck pulls away in one movement and keeps gathering speed
     const small = Math.min(1, tw * .155 / bw), hitch = W < 800 && W < H ? W * .04 : W * .16, load = .62;
-    const go = part(t, .84, 2.5), run = go * go * (.42 + .58 * go * go), slide = ease(part(t, .84, 1.6));
+    const go = part(t, .84, 2.5), run = PHONE ? go * go * (1.35 - .35 * go) : go * go * (.42 + .58 * go * go), slide = ease(part(t, .84, 1.6));
     const tx = hitch + run * (W * 1.3 - hitch), ty = road + sink - th * 0.99894;
     move(truck, tx, ty);
     const dist = tx + slide * (trackW - W); move($('dash'), -(((dist % 200) + 200) % 200), 0); spin(truck, dist / (tw * .062) * 57.3 * .5);
@@ -73,6 +76,7 @@
     $('rig').style.transformOrigin = '50% 0';
     $('block').firstElementChild.style.opacity = 1 - part(t, load, load + .06);
     move($('track'), -slide * Math.max(0, trackW - W), 0); move($('tape'), -part(t, .2, 2.5) * Math.max(0, tapeW - W), 0);
+    if (PHONE) move(stage, 0, -part(y, haulTop + haulLen - H, haulTop + haulLen) * H * .2);      // drifts back while the next section slides over it
     // the truck draws the photo in behind it
     const show = part(t, 1.7, 2.5), tail = tx - W * .03, e = mix(-W * .2, tail, ease(part(t, 1.7, 2.2))), lean = Math.min(W * .1, H * .18);
     $('frame').style.clipPath = show >= 1 ? 'none' : `polygon(-1px 0,${(e + lean).toFixed(1)}px 0,${(e - lean).toFixed(1)}px 100%,-1px 100%)`;
@@ -92,7 +96,7 @@
   }
 
   function sceneArea(y) {
-    const t = part(y, areaTop - H * .85, areaTop - H * .02), e = 1 - Math.pow(1 - t, 3), x = -(1 - e) * W * 1.05;
+    const t = FREE ? part(y, areaTop - H * .7, areaTop + H * .12) : part(y, areaTop - H * .85, areaTop - H * .02), e = FREE ? ease(t) : 1 - Math.pow(1 - t, 3), x = -(1 - e) * W * 1.05;
     move(truck2, x, 0); spin(truck2, x / (truck2.offsetWidth * .062) * 57.3 * .5);
   }
 
@@ -106,7 +110,7 @@ const dt = Math.min(100, now - then); then = now;
       const k = clamp((now - run.start) / run.time);
       at = mix(run.from, run.to, mix(k, ease(k), .7)); scrollTo({ top: at, behavior: 'instant' });
       if (k === 1) { at = run.to; stop = run.index; run = null; ended = now; }
-    } else if (FREE && !still) { at += (scrollY - at) * (1 - Math.exp(-dt / 70)); if (Math.abs(scrollY - at) < .4) at = scrollY; }
+    } else if (FREE && !still) { at += (scrollY - at) * (1 - Math.exp(-dt / 115)); if (Math.abs(scrollY - at) < .4) at = scrollY; }
     else if (still || scrollY >= areaTop || at >= areaTop) at = scrollY;
     else at += clamp(scrollY - at, -dt * H / PACE, dt * H / PACE);   // scrollbar dragged: follow at the same pace
     const key = at.toFixed(1), q = clock(at);
